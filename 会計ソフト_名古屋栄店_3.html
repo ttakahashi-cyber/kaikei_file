@@ -159,6 +159,17 @@
         <button class="btn secondary" onclick="addRoomRow('quote')">＋ 部屋利用の行を追加</button>
         <button class="btn secondary" onclick="addFreeRow('quote')">＋ 自由入力の行を追加</button>
       </div>
+      <fieldset class="itemgroup">
+        <legend>値引き（任意・長期割引など）</legend>
+        <div class="grid">
+          <label class="field">値引きの名目
+            <input type="text" id="q_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+          </label>
+          <label class="field">値引き額（円）
+            <input type="number" id="q_discountAmount" value="0" min="0" step="1" oninput="renderAll()">
+          </label>
+        </div>
+      </fieldset>
       <div class="totalbox">
         小計・合計（税込） <span class="amt" id="q_total">¥0</span>
         （うち消費税 <span id="q_tax">¥0</span>）
@@ -223,6 +234,17 @@
         <button class="btn secondary" onclick="addRoomRow('invoice')">＋ 部屋利用の行を追加</button>
         <button class="btn secondary" onclick="addFreeRow('invoice')">＋ 自由入力の行を追加</button>
       </div>
+      <fieldset class="itemgroup">
+        <legend>値引き（任意・長期割引など）</legend>
+        <div class="grid">
+          <label class="field">値引きの名目
+            <input type="text" id="i_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+          </label>
+          <label class="field">値引き額（円）
+            <input type="number" id="i_discountAmount" value="0" min="0" step="1" oninput="renderAll()">
+          </label>
+        </div>
+      </fieldset>
       <div class="totalbox">
         小計・合計（税込） <span class="amt" id="i_total">¥0</span>
         （うち消費税 <span id="i_tax">¥0</span>）
@@ -278,6 +300,17 @@
         <button class="btn secondary" onclick="addRoomRow('receipt')">＋ 部屋利用の行を追加</button>
         <button class="btn secondary" onclick="addFreeRow('receipt')">＋ 自由入力の行を追加</button>
       </div>
+      <fieldset class="itemgroup">
+        <legend>値引き（任意・長期割引など）</legend>
+        <div class="grid">
+          <label class="field">値引きの名目
+            <input type="text" id="r_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+          </label>
+          <label class="field">値引き額（円）
+            <input type="number" id="r_discountAmount" value="0" min="0" step="1" oninput="renderAll()">
+          </label>
+        </div>
+      </fieldset>
       <label class="field" style="margin-top:10px;">但し書き（自動作成／編集可）
         <textarea id="r_note"></textarea>
       </label>
@@ -531,9 +564,14 @@ function draftTotal(type){
   if(type==='invoice' && document.getElementById('i_includeFee').checked){
     items = items.concat([{ label:'請求書発行手数料', qty:1, qtyLabel:'1　式', unitPrice:INVOICE_FEE, amount:INVOICE_FEE, isFee:true }]);
   }
-  const total = items.reduce((s,it)=>s+it.amount,0);
+  const subtotal = items.reduce((s,it)=>s+it.amount,0);
+  const discountLabelEl = document.getElementById({quote:'q_discountLabel',invoice:'i_discountLabel',receipt:'r_discountLabel'}[type]);
+  const discountAmountEl = document.getElementById({quote:'q_discountAmount',invoice:'i_discountAmount',receipt:'r_discountAmount'}[type]);
+  const discountAmount = Math.min(Math.max(Number(discountAmountEl.value)||0, 0), subtotal);
+  const discountLabel = discountAmountEl.value ? (discountLabelEl.value.trim() || '値引き') : '';
+  const total = subtotal - discountAmount;
   const tax = Math.floor(total/11);
-  return { items, total, tax };
+  return { items, subtotal, discountLabel, discountAmount, total, tax };
 }
 
 ///////////////////// 番号採番 /////////////////////
@@ -572,7 +610,7 @@ function renderQuotePreview(numberInfo){
   const subject = val('q_subject');
   const issue = parseYMD(val('q_issueDate')) || new Date();
   const validUntil = parseYMD(val('q_validUntil'));
-  const {items, total, tax} = draftTotal('quote');
+  const {items, subtotal, discountLabel, discountAmount, total, tax} = draftTotal('quote');
   const number = numberInfo ? numberInfo.number : '（作成時に発行）';
   return `
   <div class="doc-topdate">
@@ -596,7 +634,8 @@ function renderQuotePreview(numberInfo){
     <tbody>${itemsRowsHTML(items, 8)}</tbody>
   </table>
   <table class="doc-totals">
-    <tr><td class="k">小計</td><td class="v">${yen(total)}</td></tr>
+    <tr><td class="k">小計</td><td class="v">${yen(subtotal)}</td></tr>
+    ${discountAmount>0 ? `<tr><td class="k">${escapeHtml(discountLabel)}</td><td class="v">－${yen(discountAmount)}</td></tr>` : ''}
     <tr><td class="k">消費税（10% 内税）</td><td class="v">(${yen(tax)})</td></tr>
     <tr><td class="k">合計</td><td class="v">${yen(total)}</td></tr>
   </table>
@@ -608,7 +647,7 @@ function renderInvoicePreview(numberInfo){
   const subject = val('i_subject');
   const issue = parseYMD(val('i_issueDate')) || new Date();
   const due = parseYMD(val('i_dueDate'));
-  const {items, total, tax} = draftTotal('invoice');
+  const {items, subtotal, discountLabel, discountAmount, total, tax} = draftTotal('invoice');
   const number = numberInfo ? numberInfo.number : '（作成時に発行）';
   return `
   <div class="doc-topdate">
@@ -632,7 +671,8 @@ function renderInvoicePreview(numberInfo){
     <tbody>${itemsRowsHTML(items, 8)}</tbody>
   </table>
   <table class="doc-totals">
-    <tr><td class="k">小計</td><td class="v">${yen(total)}</td></tr>
+    <tr><td class="k">小計</td><td class="v">${yen(subtotal)}</td></tr>
+    ${discountAmount>0 ? `<tr><td class="k">${escapeHtml(discountLabel)}</td><td class="v">－${yen(discountAmount)}</td></tr>` : ''}
     <tr><td class="k">消費税（10% 内税）</td><td class="v">(${yen(tax)})</td></tr>
     <tr><td class="k">合計</td><td class="v">${yen(total)}</td></tr>
   </table>
@@ -652,7 +692,7 @@ function autoReceiptNote(items){
 function renderReceiptPreview(numberInfo){
   const customer = getSelectedCustomerLabel('receipt');
   const issue = parseYMD(val('r_issueDate')) || new Date();
-  const {items, total, tax} = draftTotal('receipt');
+  const {items, subtotal, discountLabel, discountAmount, total, tax} = draftTotal('receipt');
   const number = numberInfo ? numberInfo.number : '（作成時に発行）';
   const note = document.getElementById('r_note').value;
   return `
@@ -670,7 +710,8 @@ function renderReceiptPreview(numberInfo){
     ${renderCompanyBlock()}
   </div>
   <table class="doc-totals" style="margin-left:0; margin-top:20px;">
-    <tr><td class="k">小計</td><td class="v">${yen(total)}</td></tr>
+    <tr><td class="k">小計</td><td class="v">${yen(subtotal)}</td></tr>
+    ${discountAmount>0 ? `<tr><td class="k">${escapeHtml(discountLabel)}</td><td class="v">－${yen(discountAmount)}</td></tr>` : ''}
     <tr><td class="k">消費税（10% 内税）</td><td class="v">(${yen(tax)})</td></tr>
   </table>`;
 }
@@ -840,6 +881,8 @@ function resetDraft(type){
   const fnEl = document.getElementById({quote:'q_filename',invoice:'i_filename',receipt:'r_filename'}[type]);
   fnEl.value=''; delete fnEl.dataset.userEdited;
   document.getElementById({quote:'q_email',invoice:'i_email',receipt:'r_email'}[type]).value='';
+  document.getElementById({quote:'q_discountLabel',invoice:'i_discountLabel',receipt:'r_discountLabel'}[type]).value='';
+  document.getElementById({quote:'q_discountAmount',invoice:'i_discountAmount',receipt:'r_discountAmount'}[type]).value='0';
   document.getElementById({quote:'q_msg',invoice:'i_msg',receipt:'r_msg'}[type]).innerHTML='';
   renderAll();
 }
@@ -910,8 +953,9 @@ async function domToCanvas(el, scale){
   try{
     const img = await new Promise((resolve,reject)=>{
       const image = new Image();
-      image.onload = ()=>resolve(image);
-      image.onerror = ()=>reject(new Error('画面の画像化に失敗しました'));
+      const timer = setTimeout(()=>reject(new Error('画像化がタイムアウトしました（15秒）。もう一度お試しいただくか、「印刷 / PDF保存」ボタンからブラウザの印刷機能でPDFを保存してください。')), 15000);
+      image.onload = ()=>{ clearTimeout(timer); resolve(image); };
+      image.onerror = ()=>{ clearTimeout(timer); reject(new Error('画面の画像化に失敗しました')); };
       image.src = url;
     });
     const canvas = document.createElement('canvas');
@@ -1057,18 +1101,20 @@ async function emailCurrent(type){
   }
   const previewEl = document.getElementById({quote:'q_preview',invoice:'i_preview',receipt:'r_preview'}[type]);
   const filename = currentFilename(type);
-  msgEl.innerHTML = '<div class="msg info">PDFを作成しています…</div>';
-  try{
-    await downloadPdfFromElement(previewEl, filename);
-  }catch(err){
-    msgEl.innerHTML = `<div class="msg error">PDFの作成に失敗しました。もう一度お試しいただくか、うまくいかない場合は「印刷 / PDF保存」ボタンからブラウザの印刷機能でPDFを保存してください。<br>詳細: ${escapeHtml(err.message)}</div>`;
-    return;
-  }
   const customer = getSelectedCustomerLabel(type);
   const honEl = document.getElementById({quote:'q_honorific',invoice:'i_honorific',receipt:'r_honorific'}[type]);
   const {subject, body} = buildMailContent(type, customer.name, honEl.value);
+  // クリック操作の直後（ブラウザが外部アプリ起動を許可する短い時間内）にメールソフトを起動する。
+  // PDF作成（画像化）を先に行うと数秒かかり、その間に許可期限が切れてmailtoが無反応になることがあるため。
   openMailto(email, subject, body);
-  msgEl.innerHTML = `<div class="msg ok">PDFを保存しました（${escapeHtml(filename)}.pdf）。メールソフトが開きますので、保存されたPDFファイルを添付して送信してください。</div>`;
+  msgEl.innerHTML = '<div class="msg info">メールソフトを起動しました。続けてPDFを作成しています…</div>';
+  try{
+    await downloadPdfFromElement(previewEl, filename);
+  }catch(err){
+    msgEl.innerHTML = `<div class="msg error">メールソフトは起動しましたが、PDFの作成に失敗しました。「印刷 / PDF保存」ボタンからブラウザの印刷機能でPDFを保存し、手動で添付してください。<br>詳細: ${escapeHtml(err.message)}</div>`;
+    return;
+  }
+  msgEl.innerHTML = `<div class="msg ok">PDFを保存しました（${escapeHtml(filename)}.pdf）。メールソフトの下書きに、保存されたPDFファイルを添付して送信してください。</div>`;
 }
 async function emailHistoryItem(type, idx){
   const doc = state.documents[type][idx];
@@ -1078,21 +1124,23 @@ async function emailHistoryItem(type, idx){
     histMsg.innerHTML = '<div class="msg error">この書類には宛先メールアドレスが保存されていません。書類作成時にメールアドレスを入力してください。</div>';
     return;
   }
+  const filename = doc.filename || (DOC_LABEL[type]+'_'+doc.number);
+  const {subject, body} = buildMailContent(type, doc.customer, '');
+  // クリック操作の直後（ブラウザが外部アプリ起動を許可する短い時間内）にメールソフトを起動する。
+  // PDF作成（画像化）を先に行うと数秒かかり、その間に許可期限が切れてmailtoが無反応になることがあるため。
+  openMailto(email, subject, body);
+  histMsg.innerHTML = '<div class="msg info">メールソフトを起動しました。続けてPDFを作成しています…</div>';
   const capture = document.getElementById('pdfCaptureArea');
   capture.innerHTML = `<div class="doc-page">${doc.html}</div>`;
-  const filename = doc.filename || (DOC_LABEL[type]+'_'+doc.number);
-  histMsg.innerHTML = '<div class="msg info">PDFを作成しています…</div>';
   try{
     await downloadPdfFromElement(capture.querySelector('.doc-page'), filename);
   }catch(err){
-    histMsg.innerHTML = `<div class="msg error">PDFの作成に失敗しました。もう一度お試しいただくか、うまくいかない場合は「再表示/印刷」ボタンからブラウザの印刷機能でPDFを保存してください。<br>詳細: ${escapeHtml(err.message)}</div>`;
+    histMsg.innerHTML = `<div class="msg error">メールソフトは起動しましたが、PDFの作成に失敗しました。「再表示/印刷」ボタンからブラウザの印刷機能でPDFを保存し、手動で添付してください。<br>詳細: ${escapeHtml(err.message)}</div>`;
     capture.innerHTML = '';
     return;
   }
   capture.innerHTML = '';
-  const {subject, body} = buildMailContent(type, doc.customer, '');
-  openMailto(email, subject, body);
-  histMsg.innerHTML = `<div class="msg ok">PDFを保存しました（${escapeHtml(filename)}.pdf）。メールソフトが開きますので、保存されたPDFファイルを添付して送信してください。</div>`;
+  histMsg.innerHTML = `<div class="msg ok">PDFを保存しました（${escapeHtml(filename)}.pdf）。メールソフトの下書きに、保存されたPDFファイルを添付して送信してください。</div>`;
 }
 
 ///////////////////// 顧客管理 /////////////////////
