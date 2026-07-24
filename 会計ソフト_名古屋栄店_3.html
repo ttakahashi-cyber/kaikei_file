@@ -36,6 +36,11 @@
   button.btn.danger:hover{background:#fdecea;}
   button.btn.big{font-size:15px; padding:12px 22px;}
   button.btn:disabled{opacity:.5; cursor:not-allowed;}
+  .field-with-mic{display:flex; gap:6px; align-items:stretch;}
+  .field-with-mic input, .field-with-mic textarea{flex:1; min-width:0;}
+  button.miciconbtn{background:#fff; border:1px solid var(--border); border-radius:5px; padding:0 10px; cursor:pointer; font-size:15px; flex-shrink:0; line-height:1;}
+  button.miciconbtn:hover{background:#f0f2f5;}
+  button.miciconbtn.listening{background:#fdecea; border-color:#c0392b; color:#c0392b;}
   table.itemtable{width:100%; border-collapse:collapse; margin-top:8px; font-size:13px;}
   table.itemtable th{background:#eef0f3; padding:6px; border:1px solid var(--border); text-align:center;}
   table.itemtable td{padding:6px; border:1px solid var(--border); vertical-align:middle;}
@@ -129,7 +134,10 @@
           <select id="q_customer" onchange="applyCustomerSelect('quote')"></select>
         </label>
         <label class="field">宛先名（自由入力可）
-          <input type="text" id="q_customerName" placeholder="会社名・氏名を入力" oninput="renderAll()">
+          <div class="field-with-mic">
+            <input type="text" id="q_customerName" placeholder="会社名・氏名を入力" oninput="renderAll()">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('q_customerName', this)" title="音声入力">🎤</button>
+          </div>
         </label>
         <label class="field">敬称
           <input type="text" id="q_honorific" value="様" oninput="renderAll()">
@@ -138,7 +146,10 @@
           <input type="email" id="q_email" placeholder="例）info@example.com" oninput="renderAll()">
         </label>
         <label class="field">件名
-          <input type="text" id="q_subject" placeholder="例）2026年8月　名古屋栄会議室　利用料金 お見積り" oninput="renderAll()">
+          <div class="field-with-mic">
+            <input type="text" id="q_subject" placeholder="例）2026年8月　名古屋栄会議室　利用料金 お見積り" oninput="renderAll()">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('q_subject', this)" title="音声入力">🎤</button>
+          </div>
         </label>
         <label class="field">発行日
           <input type="date" id="q_issueDate" onchange="renderAll()">
@@ -163,7 +174,10 @@
         <legend>値引き（任意・長期割引など）</legend>
         <div class="grid">
           <label class="field">値引きの名目
-            <input type="text" id="q_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+            <div class="field-with-mic">
+              <input type="text" id="q_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+              <button type="button" class="miciconbtn" onclick="toggleVoiceInput('q_discountLabel', this)" title="音声入力">🎤</button>
+            </div>
           </label>
           <label class="field">値引き額（円）
             <input type="number" id="q_discountAmount" value="0" min="0" step="1" oninput="renderAll()">
@@ -201,7 +215,10 @@
           <select id="i_customer" onchange="applyCustomerSelect('invoice')"></select>
         </label>
         <label class="field">宛先名（自由入力可）
-          <input type="text" id="i_customerName" placeholder="会社名・氏名を入力" oninput="renderAll()">
+          <div class="field-with-mic">
+            <input type="text" id="i_customerName" placeholder="会社名・氏名を入力" oninput="renderAll()">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('i_customerName', this)" title="音声入力">🎤</button>
+          </div>
         </label>
         <label class="field">敬称
           <input type="text" id="i_honorific" value="様" oninput="renderAll()">
@@ -210,7 +227,10 @@
           <input type="email" id="i_email" placeholder="例）info@example.com" oninput="renderAll()">
         </label>
         <label class="field">件名
-          <input type="text" id="i_subject" placeholder="例）2026年7月　701.702会議室利用料金" oninput="renderAll()">
+          <div class="field-with-mic">
+            <input type="text" id="i_subject" placeholder="例）2026年7月　701.702会議室利用料金" oninput="renderAll()">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('i_subject', this)" title="音声入力">🎤</button>
+          </div>
         </label>
         <label class="field">発行日
           <input type="date" id="i_issueDate" onchange="renderAll()">
@@ -238,7 +258,10 @@
         <legend>値引き（任意・長期割引など）</legend>
         <div class="grid">
           <label class="field">値引きの名目
-            <input type="text" id="i_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+            <div class="field-with-mic">
+              <input type="text" id="i_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+              <button type="button" class="miciconbtn" onclick="toggleVoiceInput('i_discountLabel', this)" title="音声入力">🎤</button>
+            </div>
           </label>
           <label class="field">値引き額（円）
             <input type="number" id="i_discountAmount" value="0" min="0" step="1" oninput="renderAll()">
@@ -276,7 +299,10 @@
           <select id="r_customer" onchange="applyCustomerSelect('receipt')"></select>
         </label>
         <label class="field">宛先名（自由入力可）
-          <input type="text" id="r_customerName" placeholder="会社名・氏名を入力" oninput="renderAll()">
+          <div class="field-with-mic">
+            <input type="text" id="r_customerName" placeholder="会社名・氏名を入力" oninput="renderAll()">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('r_customerName', this)" title="音声入力">🎤</button>
+          </div>
         </label>
         <label class="field">敬称
           <input type="text" id="r_honorific" value="様" oninput="renderAll()">
@@ -304,7 +330,10 @@
         <legend>値引き（任意・長期割引など）</legend>
         <div class="grid">
           <label class="field">値引きの名目
-            <input type="text" id="r_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+            <div class="field-with-mic">
+              <input type="text" id="r_discountLabel" placeholder="例）長期割引" oninput="renderAll()">
+              <button type="button" class="miciconbtn" onclick="toggleVoiceInput('r_discountLabel', this)" title="音声入力">🎤</button>
+            </div>
           </label>
           <label class="field">値引き額（円）
             <input type="number" id="r_discountAmount" value="0" min="0" step="1" oninput="renderAll()">
@@ -312,7 +341,10 @@
         </div>
       </fieldset>
       <label class="field" style="margin-top:10px;">但し書き（自動作成／編集可）
-        <textarea id="r_note"></textarea>
+        <div class="field-with-mic">
+          <textarea id="r_note"></textarea>
+          <button type="button" class="miciconbtn" onclick="toggleVoiceInput('r_note', this)" title="音声入力">🎤</button>
+        </div>
       </label>
       <div class="totalbox">
         金額（税込） <span class="amt" id="r_total">¥0</span>
@@ -341,10 +373,25 @@
     <div class="card">
       <h2>顧客を追加</h2>
       <div class="grid">
-        <label class="field">会社名・氏名<input type="text" id="c_name"></label>
+        <label class="field">会社名・氏名
+          <div class="field-with-mic">
+            <input type="text" id="c_name">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('c_name', this)" title="音声入力">🎤</button>
+          </div>
+        </label>
         <label class="field">敬称（既定）<input type="text" id="c_honorific" value="様"></label>
-        <label class="field">ご担当者名<input type="text" id="c_contact"></label>
-        <label class="field">住所<input type="text" id="c_address"></label>
+        <label class="field">ご担当者名
+          <div class="field-with-mic">
+            <input type="text" id="c_contact">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('c_contact', this)" title="音声入力">🎤</button>
+          </div>
+        </label>
+        <label class="field">住所
+          <div class="field-with-mic">
+            <input type="text" id="c_address">
+            <button type="button" class="miciconbtn" onclick="toggleVoiceInput('c_address', this)" title="音声入力">🎤</button>
+          </div>
+        </label>
         <label class="field">電話番号<input type="text" id="c_tel"></label>
         <label class="field">メールアドレス<input type="email" id="c_email" placeholder="例）info@example.com"></label>
       </div>
@@ -522,6 +569,70 @@ function calcHours(start,end){
   return Math.round(h*2)/2; // 30分単位に丸め
 }
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+///////////////////// 音声入力（ブラウザ標準のWeb Speech API・Chrome/Edge推奨） /////////////////////
+function showStatus(msg, ms){
+  const el = document.getElementById('statusLine');
+  el.textContent = msg;
+  setTimeout(()=>{ if(el.textContent===msg) el.textContent=''; }, ms||4000);
+}
+let activeRecognition = null;
+let activeRecognitionBtn = null;
+function toggleVoiceInput(targetId, btnEl){
+  const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Ctor){
+    showStatus('お使いのブラウザは音声入力に対応していません（Google ChromeまたはMicrosoft Edgeをご利用ください）。');
+    return;
+  }
+  if(activeRecognition){
+    if(activeRecognitionBtn === btnEl){
+      activeRecognition.stop();
+    } else {
+      showStatus('他の項目で音声入力中です。先にそちらのマイクを停止してください。');
+    }
+    return;
+  }
+  const target = document.getElementById(targetId);
+  if(!target) return;
+  const recognition = new Ctor();
+  recognition.lang = 'ja-JP';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  activeRecognition = recognition;
+  activeRecognitionBtn = btnEl;
+  btnEl.classList.add('listening');
+  btnEl.textContent = '⏹';
+  btnEl.title = 'クリックで停止';
+  recognition.onresult = (e)=>{
+    const transcript = e.results[0][0].transcript.trim();
+    if(transcript){
+      target.value = target.value ? (target.value + ' ' + transcript) : transcript;
+      target.dispatchEvent(new Event('input', {bubbles:true}));
+      target.dispatchEvent(new Event('change', {bubbles:true}));
+    }
+  };
+  recognition.onerror = (e)=>{
+    let msg = '音声認識でエラーが発生しました。';
+    if(e.error==='not-allowed' || e.error==='service-not-allowed') msg = 'マイクの使用が許可されていません。ブラウザの設定をご確認ください。';
+    else if(e.error==='no-speech') msg = '音声が聞き取れませんでした。もう一度お試しください。';
+    else if(e.error==='network') msg = '音声認識に失敗しました（通信エラー）。もう一度お試しください。';
+    showStatus(msg);
+  };
+  recognition.onend = ()=>{
+    btnEl.classList.remove('listening');
+    btnEl.textContent = '🎤';
+    btnEl.title = '音声入力';
+    if(activeRecognitionBtn === btnEl){ activeRecognition = null; activeRecognitionBtn = null; }
+  };
+  try{
+    recognition.start();
+  }catch(err){
+    btnEl.classList.remove('listening');
+    btnEl.textContent = '🎤';
+    activeRecognition = null;
+    activeRecognitionBtn = null;
+  }
+}
 
 ///////////////////// 状態 /////////////////////
 let state = {
@@ -769,7 +880,12 @@ function renderItemsEditor(type){
       <fieldset class="itemgroup">
         <legend>自由入力</legend>
         <div class="grid">
-          <label class="field">品名<input type="text" value="${escapeHtml(row.label)}" onchange="updateFreeRow('${type}','${row.id}','label',this.value)"></label>
+          <label class="field">品名
+            <div class="field-with-mic">
+              <input type="text" id="freeLabel_${row.id}" value="${escapeHtml(row.label)}" onchange="updateFreeRow('${type}','${row.id}','label',this.value)">
+              <button type="button" class="miciconbtn" onclick="toggleVoiceInput('freeLabel_${row.id}', this)" title="音声入力">🎤</button>
+            </div>
+          </label>
           <label class="field">数量<input type="number" step="0.5" value="${row.qty}" onchange="updateFreeRow('${type}','${row.id}','qty',this.value)"></label>
           <label class="field">単位<input type="text" value="${escapeHtml(row.unit)}" onchange="updateFreeRow('${type}','${row.id}','unit',this.value)"></label>
           <label class="field">単価<input type="number" value="${row.unitPrice}" onchange="updateFreeRow('${type}','${row.id}','unitPrice',this.value)"></label>
